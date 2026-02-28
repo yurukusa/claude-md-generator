@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLAUDE.md Generator — Create your Claude Code instruction file</title>
+  <meta name="description" content="Answer 5 questions. Get a production-ready CLAUDE.md for your project. Free.">
+  <meta property="og:title" content="CLAUDE.md Generator">
+  <meta property="og:description" content="Answer 5 questions. Get a production-ready CLAUDE.md for Claude Code. Free.">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --cyan: #58d8f0;
+      --yellow: #f7c948;
+      --green: #56d364;
+      --orange: #ffa657;
+      --purple: #bc8cff;
+      --blue: #58a6ff;
+      --red: #ff7b72;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; line-height: 1.6; }
+    .container { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+    header { text-align: center; margin-bottom: 48px; }
+    header h1 { font-size: 2.2rem; font-weight: 800; color: var(--cyan); margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 1rem; }
+    .badge { display: inline-block; background: rgba(88,216,240,0.1); border: 1px solid var(--cyan); color: var(--cyan); font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+
+    /* Steps */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .step-header { margin-bottom: 24px; }
+    .step-num { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .step-title { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+
+    /* Progress bar */
+    .progress { display: flex; gap: 6px; margin-bottom: 40px; }
+    .progress-dot { height: 4px; flex: 1; background: var(--border); border-radius: 2px; transition: background 0.3s; }
+    .progress-dot.done { background: var(--cyan); }
+    .progress-dot.active { background: var(--cyan); opacity: 0.5; }
+
+    /* Option cards */
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+    .options.single { grid-template-columns: 1fr; }
+    .option { background: var(--surface); border: 2px solid var(--border); border-radius: 10px; padding: 16px 20px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .option:hover { border-color: var(--muted); }
+    .option.selected { border-color: var(--cyan); background: rgba(88,216,240,0.08); }
+    .option-label { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; color: var(--text); }
+    .option.selected .option-label { color: var(--cyan); }
+    .option-desc { font-size: 0.8rem; color: var(--muted); }
+
+    /* Multi-select checkbox options */
+    .checkboxes { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
+    .checkbox-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .checkbox-item.selected { border-color: var(--cyan); }
+    .checkbox-box { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .checkbox-item.selected .checkbox-box { border-color: var(--cyan); background: var(--cyan); color: #0d1117; }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 12px; justify-content: flex-end; }
+    .btn { padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: opacity 0.15s; }
+    .btn-primary { background: var(--cyan); color: #0d1117; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+    /* Output */
+    #output-section { display: none; }
+    .output-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .output-header h2 { font-size: 1.2rem; color: var(--green); }
+    .copy-btn { background: var(--green); color: #0d1117; padding: 8px 18px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .copy-btn.copied { background: var(--cyan); }
+    .output-box { background: #010409; border: 1px solid var(--border); border-radius: 10px; padding: 24px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.82rem; line-height: 1.7; color: #c9d1d9; white-space: pre-wrap; overflow-x: auto; max-height: 600px; overflow-y: auto; margin-bottom: 24px; }
+
+    .upsell { background: var(--surface); border: 1px solid var(--orange); border-radius: 10px; padding: 20px 24px; margin-top: 24px; }
+    .upsell h3 { color: var(--orange); font-size: 1rem; margin-bottom: 6px; }
+    .upsell p { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
+    .upsell a { display: inline-block; background: var(--orange); color: #0d1117; padding: 8px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+    .upsell a:hover { opacity: 0.85; }
+
+    .restart-btn { display: block; text-align: center; margin-top: 20px; color: var(--muted); background: none; border: none; cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
+    .restart-btn:hover { color: var(--text); }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 48px; border-top: 1px solid var(--border); padding-top: 20px; }
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    @media (max-width: 500px) {
+      .options { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Free · No sign-up</div>
+    <h1>CLAUDE.md Generator</h1>
+    <p>Answer 5 questions. Get a production-ready instruction file for Claude Code.</p>
+  </header>
+
+  <div class="progress" id="progress">
+    <div class="progress-dot active" data-step="0"></div>
+    <div class="progress-dot" data-step="1"></div>
+    <div class="progress-dot" data-step="2"></div>
+    <div class="progress-dot" data-step="3"></div>
+    <div class="progress-dot" data-step="4"></div>
+  </div>
+
+  <!-- Step 0: Project Type -->
+  <div class="step active" id="step-0">
+    <div class="step-header">
+      <div class="step-num">Question 1 of 5</div>
+      <div class="step-title">What are you building?</div>
+    </div>
+    <div class="options" id="step0-options">
+      <div class="option" data-value="mcp" onclick="selectOption(0, this)">
+        <div class="option-label">MCP Server</div>
+        <div class="option-desc">TypeScript tools for Claude to call</div>
+      </div>
+      <div class="option" data-value="vscode" onclick="selectOption(0, this)">
+        <div class="option-label">VS Code Extension</div>
+        <div class="option-desc">Editor extension with TypeScript</div>
+      </div>
+      <div class="option" data-value="cli" onclick="selectOption(0, this)">
+        <div class="option-label">npm CLI Tool</div>
+        <div class="option-desc">Command-line tool for npm</div>
+      </div>
+      <div class="option" data-value="python" onclick="selectOption(0, this)">
+        <div class="option-label">Python Project</div>
+        <div class="option-desc">Data analysis, ML, scripts</div>
+      </div>
+      <div class="option" data-value="godot" onclick="selectOption(0, this)">
+        <div class="option-label">Godot Game</div>
+        <div class="option-desc">GDScript game development</div>
+      </div>
+      <div class="option" data-value="operator" onclick="selectOption(0, this)">
+        <div class="option-label">Autonomous Agent</div>
+        <div class="option-desc">AI running with minimal oversight</div>
+      </div>
+      <div class="option" data-value="web" onclick="selectOption(0, this)">
+        <div class="option-label">Web App</div>
+        <div class="option-desc">React, Vue, or plain HTML/JS</div>
+      </div>
+      <div class="option" data-value="general" onclick="selectOption(0, this)">
+        <div class="option-label">General Purpose</div>
+        <div class="option-desc">Mixed / not sure</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-0" onclick="nextStep()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Step 1: Autonomy Level -->
+  <div class="step" id="step-1">
+    <div class="step-header">
+      <div class="step-num">Question 2 of 5</div>
+      <div class="step-title">How much should Claude decide on its own?</div>
+    </div>
+    <div class="options single" id="step1-options">
+      <div class="option" data-value="ask_much" onclick="selectOption(1, this)">
+        <div class="option-label">Ask often — I want to review most decisions</div>
+        <div class="option-desc">Claude checks in frequently. Safer, more control. Good for critical projects.</div>
+      </div>
+      <div class="option" data-value="smart_defaults" onclick="selectOption(1, this)">
+        <div class="option-label">Smart defaults — ask only for important things</div>
+        <div class="option-desc">Claude uses judgment for technical choices, asks for irreversible actions. Most common.</div>
+      </div>
+      <div class="option" data-value="autonomous" onclick="selectOption(1, this)">
+        <div class="option-label">Fully autonomous — decide and execute</div>
+        <div class="option-desc">Claude runs independently. Only escalates for credentials, external publishing, destructive ops.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" id="btn-1" onclick="nextStep()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Language/Stack -->
+  <div class="step" id="step-2">
+    <div class="step-header">
+      <div class="step-num">Question 3 of 5</div>
+      <div class="step-title">Primary language?</div>
+    </div>
+    <div class="options" id="step2-options">
+      <div class="option" data-value="typescript" onclick="selectOption(2, this)">
+        <div class="option-label">TypeScript</div>
+        <div class="option-desc">tsc --noEmit checks</div>
+      </div>
+      <div class="option" data-value="javascript" onclick="selectOption(2, this)">
+        <div class="option-label">JavaScript</div>
+        <div class="option-desc">Node --check syntax</div>
+      </div>
+      <div class="option" data-value="python" onclick="selectOption(2, this)">
+        <div class="option-label">Python</div>
+        <div class="option-desc">py_compile checks</div>
+      </div>
+      <div class="option" data-value="gdscript" onclick="selectOption(2, this)">
+        <div class="option-label">GDScript</div>
+        <div class="option-desc">Godot 4 syntax</div>
+      </div>
+      <div class="option" data-value="mixed" onclick="selectOption(2, this)">
+        <div class="option-label">Mixed</div>
+        <div class="option-desc">Multiple languages</div>
+      </div>
+      <div class="option" data-value="other" onclick="selectOption(2, this)">
+        <div class="option-label">Other</div>
+        <div class="option-desc">Shell, Go, Rust…</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" id="btn-2" onclick="nextStep()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Pain Points (multi-select) -->
+  <div class="step" id="step-3">
+    <div class="step-header">
+      <div class="step-num">Question 4 of 5</div>
+      <div class="step-title">What's your biggest worry? (pick all that apply)</div>
+    </div>
+    <div class="checkboxes" id="step3-checkboxes">
+      <div class="checkbox-item" data-value="data_loss" onclick="toggleCheckbox(this)">
+        <div class="checkbox-box">✓</div>
+        <div><div class="option-label">Accidental data loss / destructive git ops</div></div>
+      </div>
+      <div class="checkbox-item" data-value="bad_decisions" onclick="toggleCheckbox(this)">
+        <div class="checkbox-box">✓</div>
+        <div><div class="option-label">Claude making decisions I wouldn't agree with</div></div>
+      </div>
+      <div class="checkbox-item" data-value="context_loss" onclick="toggleCheckbox(this)">
+        <div class="checkbox-box">✓</div>
+        <div><div class="option-label">Losing context mid-session and starting over</div></div>
+      </div>
+      <div class="checkbox-item" data-value="syntax_bugs" onclick="toggleCheckbox(this)">
+        <div class="checkbox-box">✓</div>
+        <div><div class="option-label">Syntax errors slipping through to multiple files</div></div>
+      </div>
+      <div class="checkbox-item" data-value="blocked" onclick="toggleCheckbox(this)">
+        <div class="checkbox-box">✓</div>
+        <div><div class="option-label">Claude getting stuck and looping on the same problem</div></div>
+      </div>
+      <div class="checkbox-item" data-value="quality" onclick="toggleCheckbox(this)">
+        <div class="checkbox-box">✓</div>
+        <div><div class="option-label">Output quality — wrong style, inconsistent patterns</div></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Team/Solo -->
+  <div class="step" id="step-4">
+    <div class="step-header">
+      <div class="step-num">Question 5 of 5</div>
+      <div class="step-title">Who's reviewing Claude's output?</div>
+    </div>
+    <div class="options single" id="step4-options">
+      <div class="option" data-value="solo" onclick="selectOption(4, this)">
+        <div class="option-label">Just me — I review everything myself</div>
+        <div class="option-desc">Solo developer. You're the only checkpoint.</div>
+      </div>
+      <div class="option" data-value="small_team" onclick="selectOption(4, this)">
+        <div class="option-label">Small team (2-5 people)</div>
+        <div class="option-desc">Others will see the code. PR reviews matter.</div>
+      </div>
+      <div class="option" data-value="production" onclick="selectOption(4, this)">
+        <div class="option-label">Production system — real users affected</div>
+        <div class="option-desc">Mistakes have real consequences. Conservative mode.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" id="btn-4" onclick="generateOutput()" disabled>Generate CLAUDE.md →</button>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div id="output-section">
+    <div class="output-header">
+      <h2>✓ Your CLAUDE.md is ready</h2>
+      <button class="copy-btn" onclick="copyOutput()" id="copy-btn">Copy to clipboard</button>
+    </div>
+    <div class="output-box" id="output-box"></div>
+
+    <div class="upsell">
+      <h3>Want the full production-tested version?</h3>
+      <p>This generator creates a solid starting point. The <strong>CLAUDE.md Templates Pack</strong> includes 6 complete templates built from real projects — with working patterns for error handling, git safety, testing, and autonomous operation documented over months of usage.</p>
+      <a href="https://yurukusa.gumroad.com/l/claude-md-templates" target="_blank">Get Templates Pack — $4.99 →</a>
+    </div>
+
+    <button class="restart-btn" onclick="restart()">← Start over with different answers</button>
+  </div>
+
+  <footer>
+    <p>Part of <a href="https://yurukusa.github.io/cc-toolkit/">cc-toolkit</a> — free tools for Claude Code users</p>
+    <p style="margin-top:6px"><a href="https://github.com/yurukusa/claude-md-generator">GitHub</a> · <a href="https://note.com/yurukusa">note</a></p>
+  </footer>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+
+const state = {
+  currentStep: 0,
+  answers: {
+    projectType: null,
+    autonomy: null,
+    language: null,
+    painPoints: [],
+    reviewer: null,
+  }
+};
+
+// ── Navigation ──────────────────────────────────────────────────
+
+function selectOption(step, el) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const key = ['projectType', 'autonomy', 'language', null, 'reviewer'][step];
+  if (key) state.answers[key] = el.dataset.value;
+
+  const btn = document.getElementById(`btn-${step}`);
+  if (btn) btn.disabled = false;
+}
+
+function toggleCheckbox(el) {
+  el.classList.toggle('selected');
+  const val = el.dataset.value;
+  const idx = state.answers.painPoints.indexOf(val);
+  if (idx >= 0) state.answers.painPoints.splice(idx, 1);
+  else state.answers.painPoints.push(val);
+}
+
+function nextStep() {
+  const steps = document.querySelectorAll('.step');
+  steps[state.currentStep].classList.remove('active');
+  state.currentStep++;
+  steps[state.currentStep].classList.add('active');
+  updateProgress();
+}
+
+function prevStep() {
+  const steps = document.querySelectorAll('.step');
+  steps[state.currentStep].classList.remove('active');
+  state.currentStep--;
+  steps[state.currentStep].classList.add('active');
+  updateProgress();
+}
+
+function updateProgress() {
+  document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+    dot.classList.remove('done', 'active');
+    if (i < state.currentStep) dot.classList.add('done');
+    else if (i === state.currentStep) dot.classList.add('active');
+  });
+}
+
+function restart() {
+  state.currentStep = 0;
+  state.answers = { projectType: null, autonomy: null, language: null, painPoints: [], reviewer: null };
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('.checkbox-item').forEach(o => o.classList.remove('selected'));
+  ['btn-0','btn-1','btn-2','btn-4'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.disabled = true;
+  });
+  document.getElementById('output-section').style.display = 'none';
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-0').classList.add('active');
+  document.getElementById('progress').style.display = 'flex';
+  updateProgress();
+}
+
+// ── Generator ──────────────────────────────────────────────────
+
+function generateOutput() {
+  const { projectType, autonomy, language, painPoints, reviewer } = state.answers;
+
+  const sections = [];
+
+  // Header
+  const projectLabels = {
+    mcp: 'MCP Server', vscode: 'VS Code Extension', cli: 'npm CLI Tool',
+    python: 'Python Project', godot: 'Godot Game', operator: 'Autonomous Agent',
+    web: 'Web App', general: 'General Project'
+  };
+  sections.push(`# CLAUDE.md — ${projectLabels[projectType] || 'Project'}`);
+  sections.push('');
+  sections.push('*Generated by [CLAUDE.md Generator](https://yurukusa.github.io/claude-md-generator/). Customize to fit your project.*');
+  sections.push('');
+  sections.push('---');
+  sections.push('');
+
+  // Autonomy rules
+  sections.push('## Decision-making rules');
+  sections.push('');
+  if (autonomy === 'ask_much') {
+    sections.push('When uncertain, ask. Prefer explicit confirmation over assumptions.');
+    sections.push('');
+    sections.push('**Ask before:**');
+    sections.push('- Any architectural decision');
+    sections.push('- Choosing between 2+ valid implementations');
+    sections.push('- Any file deletion or destructive operation');
+    sections.push('- Adding dependencies');
+  } else if (autonomy === 'smart_defaults') {
+    sections.push('**Decide without asking:**');
+    sections.push('- Technical approach (library choice, implementation pattern)');
+    sections.push('- Code style and formatting');
+    sections.push('- Adding tests for your own changes');
+    sections.push('');
+    sections.push('**Always ask before:**');
+    sections.push('- External publishing (npm publish, git push, deploy)');
+    sections.push('- Destructive operations (rm, reset --hard, DROP TABLE)');
+    sections.push('- Creating accounts or API credentials');
+    sections.push('- Spending real money');
+  } else if (autonomy === 'autonomous') {
+    sections.push('**Decide and execute without asking:**');
+    sections.push('Everything that can be reverted — code changes, file edits, test runs.');
+    sections.push('');
+    sections.push('| Situation | Action |');
+    sections.push('|-----------|--------|');
+    sections.push('| Technical approach unclear | Use the conventional approach |');
+    sections.push('| Two valid implementations | Choose the simpler one |');
+    sections.push('| Error after 3 attempts | Document in blocked.md, move to next task |');
+    sections.push('| Ambiguous requirement | Apply most reasonable interpretation, document assumption |');
+    sections.push('| Need credentials/OAuth | Add to pending_for_human.md, continue other work |');
+  }
+  sections.push('');
+
+  // Language-specific quality gates
+  sections.push('## Code quality');
+  sections.push('');
+  sections.push('**After every file edit:**');
+  if (language === 'typescript') {
+    sections.push('```');
+    sections.push('tsc --noEmit   # must pass before moving to next file');
+    sections.push('```');
+    sections.push('');
+    sections.push('Do not move to the next file before fixing TypeScript errors in the current one.');
+  } else if (language === 'javascript') {
+    sections.push('```');
+    sections.push('node --check <file>   # syntax check before moving on');
+    sections.push('```');
+  } else if (language === 'python') {
+    sections.push('```');
+    sections.push('python -m py_compile <file>   # syntax check');
+    sections.push('```');
+    sections.push('');
+    sections.push('Do not move to the next file before fixing syntax errors in the current one.');
+  } else if (language === 'gdscript') {
+    sections.push('Use godot-mcp to check syntax after editing GDScript files.');
+    sections.push('Run the scene before considering a change complete.');
+  } else {
+    sections.push('Run the appropriate syntax check for each file after editing.');
+    sections.push('Do not move to the next file before fixing errors in the current one.');
+  }
+  sections.push('');
+
+  // Project-specific rules
+  if (projectType === 'mcp') {
+    sections.push('## MCP server rules');
+    sections.push('');
+    sections.push('- Tool schemas: use Zod. All inputs must be validated.');
+    sections.push('- Transport: stdio for local, streamable HTTP for remote.');
+    sections.push('- Test every tool with `npx @modelcontextprotocol/inspector` before shipping.');
+    sections.push('- Error messages must be actionable — tell the agent what to do next.');
+    sections.push('- `prepublishOnly`: `tsc --noEmit` in package.json scripts.');
+    sections.push('');
+  } else if (projectType === 'vscode') {
+    sections.push('## VS Code extension rules');
+    sections.push('');
+    sections.push('- Run `vsce package` to verify the extension builds before any release.');
+    sections.push('- Test in Extension Development Host (F5) for every UI change.');
+    sections.push('- Activation events: be specific. `onCommand:` over `*`.');
+    sections.push('- Keep extension host process lightweight — no blocking I/O.');
+    sections.push('');
+  } else if (projectType === 'cli') {
+    sections.push('## CLI tool rules');
+    sections.push('');
+    sections.push('- `#!/usr/bin/env node` shebang on first line.');
+    sections.push('- Zero or minimal dependencies. Check if Node built-ins can replace a package.');
+    sections.push('- `files` array in package.json — only ship what\'s needed.');
+    sections.push('- Exit codes: 0 = success, 1 = error. Don\'t use exit codes for warnings.');
+    sections.push('- Handle SIGPIPE: `process.stdout.on("error", err => { if (err.code === "EPIPE") process.exit(0); })`');
+    sections.push('');
+  } else if (projectType === 'python') {
+    sections.push('## Python project rules');
+    sections.push('');
+    sections.push('- Use `requirements.txt` or `pyproject.toml`. Pin versions for reproducibility.');
+    sections.push('- `python -m py_compile` after every file edit.');
+    sections.push('- Virtual environment: never install packages to the system Python.');
+    sections.push('- Data files: document their format at the top of the loading function.');
+    sections.push('');
+  } else if (projectType === 'godot') {
+    sections.push('## Godot game rules');
+    sections.push('');
+    sections.push('- GDScript: no `var` without type hints in production code.');
+    sections.push('- Signals over direct method calls for cross-node communication.');
+    sections.push('- Run game with godot-mcp after each gameplay change — don\'t rely on code review alone.');
+    sections.push('- Scene structure: one responsibility per scene. Don\'t make God nodes.');
+    sections.push('');
+  } else if (projectType === 'operator') {
+    sections.push('## Autonomous operation rules');
+    sections.push('');
+    sections.push('- Write plans to `tasks/todo.md` before starting complex work.');
+    sections.push('- Log key decisions in `tasks/decisions.md` — not what was done, but why.');
+    sections.push('- Context management: write current state to `tasks/mission.md` before context gets large.');
+    sections.push('  Include: what\'s done, what\'s next, what\'s blocked. Next session should continue from this.');
+    sections.push('- If blocked more than 3 attempts: document in `tasks/blocked.md`, switch to next available task.');
+    sections.push('');
+  }
+
+  // Pain point sections
+  if (painPoints.includes('data_loss')) {
+    sections.push('## Git safety');
+    sections.push('');
+    sections.push('Before any risky operation:');
+    sections.push('```bash');
+    sections.push('git checkout -b backup/before-change-$(date +%Y%m%d-%H%M%S)');
+    sections.push('```');
+    sections.push('');
+    sections.push('Never:');
+    sections.push('- `git reset --hard` without explicit instruction');
+    sections.push('- `git clean -fd` without explicit instruction');
+    sections.push('- `git push --force` to main');
+    sections.push('');
+  }
+
+  if (painPoints.includes('context_loss')) {
+    sections.push('## Context management');
+    sections.push('');
+    sections.push('When context gets large, write to `tasks/mission.md`:');
+    sections.push('- What\'s done');
+    sections.push('- What\'s next');
+    sections.push('- What\'s blocked and why');
+    sections.push('- Any open questions');
+    sections.push('');
+    sections.push('The next session should be able to continue from `tasks/mission.md` without reading history.');
+    sections.push('');
+  }
+
+  if (painPoints.includes('blocked')) {
+    sections.push('## When stuck');
+    sections.push('');
+    sections.push('After 3 failed attempts:');
+    sections.push('1. Document the blocker in `tasks/blocked.md`');
+    sections.push('2. Include: what was tried, what the error is, what\'s needed to unblock');
+    sections.push('3. Switch to the next available task');
+    sections.push('4. Do NOT loop on the same approach');
+    sections.push('');
+  }
+
+  if (painPoints.includes('bad_decisions')) {
+    sections.push('## Decision documentation');
+    sections.push('');
+    sections.push('For non-obvious choices, add a comment explaining why — not what:');
+    sections.push('```');
+    sections.push('// Using polling instead of events: the external API doesn\'t emit change events');
+    sections.push('```');
+    sections.push('');
+    sections.push('Document architectural decisions in `tasks/decisions.md`.');
+    sections.push('');
+  }
+
+  // Git commit rules
+  sections.push('## Git commits');
+  sections.push('');
+  sections.push('- Format: `type: brief description` (feat/fix/docs/chore/refactor)');
+  sections.push('- Commit at meaningful milestones, not after every file');
+  if (reviewer === 'small_team' || reviewer === 'production') {
+    sections.push('- Every commit should pass CI before merging');
+    sections.push('- PR descriptions: what changed and why, not just what');
+  }
+  if (reviewer === 'production') {
+    sections.push('- No force pushes to main. Ever.');
+    sections.push('- Staging environment changes before production');
+  }
+  sections.push('');
+
+  // Footer
+  sections.push('---');
+  sections.push('');
+  sections.push('*This file was generated by [CLAUDE.md Generator](https://yurukusa.github.io/claude-md-generator/).*');
+  sections.push('*Customize it — add project-specific context, remove sections that don\'t apply.*');
+
+  const output = sections.join('\n');
+
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('progress').style.display = 'none';
+  document.getElementById('output-section').style.display = 'block';
+  document.getElementById('output-box').textContent = output;
+  window.generatedOutput = output;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyOutput() {
+  navigator.clipboard.writeText(window.generatedOutput || '').then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy to clipboard';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
